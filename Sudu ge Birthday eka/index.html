@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Sudu!</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { rosegold: '#E11D48', softpink: '#FCE7F3', partygold: '#FBBF24', partyblue: '#60A5FA' },
+                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'wiggle': 'wiggle 2s ease-in-out infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 1, filter: 'drop-shadow(0 0 10px rgba(225, 29, 72, 0.5))' },
+                            '50%': { opacity: .7, filter: 'drop-shadow(0 0 20px rgba(225, 29, 72, 0.8))' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="css/custom.css">
+</head>
+
+<body class="bg-gray-50 font-poppins text-gray-800 text-center m-0 p-0 overflow-x-hidden">
+
+    <!-- Continuous Floating Balloons visible ON ALL SCREENS -->
+    <div class="bg-balloons">
+        <div class="b b1"></div>
+        <div class="b b2"></div>
+        <div class="b b3"></div>
+        <div class="b b4"></div>
+        <div class="b b5"></div>
+        <div class="b b6"></div>
+        <div class="b b7"></div>
+        <div class="b b8"></div>
+    </div>
+
+    <!-- Countdown Screen -->
+    <section id="countdown-screen"
+        class="fixed inset-0 min-h-screen flex flex-col justify-center items-center px-4 md:px-6 bg-rose-50 text-gray-800 transition-all duration-1000 z-50">
+
+        <h2 class="text-3xl md:text-5xl font-black text-rosegold mb-8 md:mb-12 tracking-wider drop-shadow-sm uppercase">
+            Waiting for your special day...</h2>
+
+        <div
+            class="flex space-x-3 md:space-x-8 text-rosegold bg-white/80 backdrop-blur-md p-6 md:p-10 rounded-[2rem] shadow-xl border border-rose-100 w-[95%] max-w-4xl justify-center z-10 relative">
+            <div class="flex flex-col items-center">
+                <span id="days" class="text-5xl md:text-8xl font-black text-rosegold">00</span>
+                <span class="text-xs md:text-xl uppercase mt-2 tracking-widest text-gray-500 font-bold">Days</span>
+            </div>
+            <div class="text-4xl md:text-7xl font-bold text-gray-300 self-start md:self-center mt-2 md:mt-0">:</div>
+            <div class="flex flex-col items-center">
+                <span id="hours" class="text-5xl md:text-8xl font-black text-rosegold">00</span>
+                <span class="text-xs md:text-xl uppercase mt-2 tracking-widest text-gray-500 font-bold">Hours</span>
+            </div>
+            <div class="text-4xl md:text-7xl font-bold text-gray-300 self-start md:self-center mt-2 md:mt-0">:</div>
+            <div class="flex flex-col items-center">
+                <span id="mins" class="text-5xl md:text-8xl font-black text-rosegold">00</span>
+                <span class="text-xs md:text-xl uppercase mt-2 tracking-widest text-gray-500 font-bold">Mins</span>
+            </div>
+            <div class="text-4xl md:text-7xl font-bold text-gray-300 self-start md:self-center mt-2 md:mt-0">:</div>
+            <div class="flex flex-col items-center">
+                <span id="secs" class="text-5xl md:text-8xl font-black text-rosegold">00</span>
+                <span class="text-xs md:text-xl uppercase mt-2 tracking-widest text-gray-500 font-bold">Secs</span>
+            </div>
+        </div>
+
+        <button id="admin-prompt-btn"
+            class="absolute bottom-4 right-4 w-10 h-10 bg-rose-200 text-rose-500 rounded-full flex items-center justify-center font-bold hover:bg-rose-300 hover:text-white transition opacity-30 hover:opacity-100 z-50">?</button>
+    </section>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-modal"
+        class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="bg-white border-2 border-rose-100 p-8 rounded-[2rem] shadow-2xl max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300 text-center"
+            id="admin-modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-rosegold">Admin Access</h3>
+                <button id="close-modal-btn"
+                    class="text-gray-400 hover:text-rosegold font-bold text-2xl leading-none">&times;</button>
+            </div>
+            <input type="password" id="admin-password" placeholder="Passcode"
+                class="w-full p-4 rounded-xl border-2 border-gray-100 bg-gray-50 text-gray-700 focus:outline-none focus:border-rosegold mb-4 text-center tracking-widest font-bold">
+            <button id="admin-login-btn"
+                class="w-full bg-rosegold text-white px-4 py-4 rounded-xl font-black text-lg hover:bg-rose-600 transition shadow-lg shadow-rose-200">Unlock
+                Party</button>
+            <p id="admin-error" class="text-red-500 text-sm mt-4 hidden font-medium">Incorrect password.</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTENT: Party Scene -->
+    <div id="main-content"
+        class="hidden opacity-0 transition-opacity duration-1000 relative z-10 w-full overflow-hidden bg-rose-50 min-h-screen text-gray-800">
+
+        <!-- Hanging Garlands Decor -->
+        <div class="absolute top-0 w-full overflow-hidden h-32 flex justify-center space-x-2 -mt-4 opacity-90 z-20">
+            <!-- Triangles for Bunting -->
+            <div
+                class="w-0 h-0 border-l-[30px] border-r-[30px] border-t-[50px] border-l-transparent border-r-transparent border-t-rose-400 animate-wiggle">
+            </div>
+            <div class="w-0 h-0 border-l-[30px] border-r-[30px] border-t-[50px] border-l-transparent border-r-transparent border-t-pink-300 animate-wiggle"
+                style="animation-delay: 0.1s"></div>
+            <div class="w-0 h-0 border-l-[30px] border-r-[30px] border-t-[50px] border-l-transparent border-r-transparent border-t-purple-300 animate-wiggle"
+                style="animation-delay: 0.2s"></div>
+            <div class="w-0 h-0 border-l-[30px] border-r-[30px] border-t-[50px] border-l-transparent border-r-transparent border-t-rose-300 animate-wiggle"
+                style="animation-delay: 0.3s"></div>
+            <div class="w-0 h-0 border-l-[30px] border-r-[30px] border-t-[50px] border-l-transparent border-r-transparent border-t-pink-400 animate-wiggle"
+                style="animation-delay: 0.4s"></div>
+            <div class="w-0 h-0 border-l-[30px] border-r-[30px] border-t-[50px] border-l-transparent border-r-transparent border-t-purple-400 animate-wiggle"
+                style="animation-delay: 0.5s"></div>
+            <div class="w-0 h-0 border-l-[30px] border-r-[30px] border-t-[50px] border-l-transparent border-r-transparent border-t-rose-400 animate-wiggle"
+                style="animation-delay: 0.6s"></div>
+        </div>
+
+        <!-- 1. Beautiful Elegant Cake Room -->
+        <section id="surprise" class="py-24 px-6 flex flex-col justify-center items-center min-h-screen relative z-20">
+            <h2 class="text-5xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-pink-500 to-rosegold mb-8 drop-shadow-md uppercase animate-pulse-glow"
+                style="line-height: 1.1;">Happy Birthday<br>Sudu!</h2>
+
+            <p id="cake-instruction"
+                class="text-lg md:text-xl text-rose-600 mb-10 z-10 font-bold uppercase tracking-widest animate-bounce-slow bg-white/60 px-6 py-2 rounded-full backdrop-blur-sm shadow-sm border border-rose-100">
+                ඉටිපන්දම නිවන්න කේක් එක උඩ ඔබන්න බබෝ 🎂</p>
+
+            <!-- Cute Pastel 3D Cake -->
+            <div id="magic-cake" class="cursor-pointer transition transform hover:scale-105"
+                onclick="triggerSurprise()">
+                <div class="cake-wrapper">
+                    <!-- Base Plate -->
+                    <div class="plate"></div>
+
+                    <!-- Bottom Tier -->
+                    <div class="tier tier-1">
+                        <div class="icing"></div>
+                        <div class="drip-container">
+                            <div class="drizzle"></div>
+                            <div class="drizzle"></div>
+                            <div class="drizzle"></div>
+                            <div class="drizzle"></div>
+                            <div class="drizzle"></div>
+                        </div>
+                    </div>
+
+                    <!-- Top Tier -->
+                    <div class="tier tier-2">
+                        <div class="icing"></div>
+                        <div class="drip-container">
+                            <div class="drizzle"></div>
+                            <div class="drizzle"></div>
+                            <div class="drizzle"></div>
+                            <div class="drizzle"></div>
+                        </div>
+
+                        <!-- Candle -->
+                        <div class="candle"></div>
+                        <div class="candle-glow" id="candle-flame"></div>
+                    </div>
+                </div>
+            </div>
+
+            <p id="party-cheer"
+                class="text-4xl md:text-5xl font-black text-rose-500 mt-6 hidden drop-shadow-sm uppercase tracking-widest">
+                Happy Birthday Suduuuu ! 🎉</p>
+
+            <div class="mt-20 flex flex-col items-center text-gray-500 hover:text-rosegold transition">
+                <span class="text-xs font-bold uppercase tracking-widest mb-2">Scroll for my wish</span>
+                <svg class="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </section>
+
+        <!-- 2. Special Wish Section -->
+        <section id="wishes" class="py-32 px-6 bg-white relative z-20 border-y border-rose-100">
+            <h2 class="text-4xl md:text-5xl font-black text-rosegold mb-16 text-center tracking-widest uppercase text-shadow-sm">
+                My Special Wish</h2>
+
+            <div class="max-w-3xl mx-auto bg-rose-50 p-10 md:p-16 rounded-[3rem] shadow-xl border-2 border-rose-100 relative">
+                <div class="absolute -top-6 -left-6 bg-rosegold w-16 h-16 rounded-full flex items-center justify-center text-white text-5xl font-serif shadow-lg pt-2">
+                    "</div>
+
+                <h3 class="text-2xl font-bold text-rose-600 mb-6 font-poppins">මට වටිනම කෙනාටයි මේ 💖...</h3>
+                <p class="text-lg md:text-xl text-gray-700 leading-relaxed font-medium mb-6">
+                    <b>මගෙ සුදු නෝනට සුබම සුබ උපන්දිනයක් අද.මට වැඩිය තව අවුරුද්දක් වැඩිමල් උන එක ගැන නම් දුකයි ඉතිං, ඒත්
+                    මොනව කරන්නද නේද අක්කියෝ..........
+                </p>
+                <p class="text-lg md:text-xl text-gray-700 leading-relaxed font-medium mb-12">
+                    <b><i>මොන ප්‍රශ්නයක් ආවත් ඔයාව මම දාල යන්නෙ නෑ මගෙ රත්තරං, එහෙම දාල යන්නත් නෙවේ මම ආදරේ කරන්න පටන්
+                    ගත්තෙ.අම්මල කිව්ව වගේ මම ඔයාට අවුරුද්දක් දෙකක් නෙවේ අවුරුදු දහයක් ආදරේ කරල හරී විදවනවා, ඒක මට
+                    සැපයි.ඔයාට මම මගේ පණටත් වැඩිය ආදරෙයි මගෙ ළමයෝ.එක නිසා මේ උපන්දිනේ දවසෙත් මම ඔයාට ආයෙ පොරොන්දුවක්
+                    වෙනවා, ඒ තමා ඔයා මාව අතරිනකන් මම ඔයාව අතාරින්න දාලා යන්න හිතන්නෙවත් නෑ වස්තුව, අද ඔයාගෙ දවස, ඔයා
+                    කැමති දෙයක් අද මගෙන් ඉල්ලන්න මම ඒ දේ දෙන්න පුලුවන් නම් අනිවාරෙන් දෙනව මගෙ පණට
+                </p>
+
+                <div class="flex items-center space-x-5 border-t border-rose-200 pt-8 mt-4">
+                    <div
+                        class="w-14 h-14 bg-gradient-to-tr from-rose-400 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-2xl shadow-md">
+                        ❤️</div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-xl tracking-wide uppercase">Happy Birthday Modiyeeeee 😊💓!</p>
+                        <p class="text-sm text-rose-500 font-bold uppercase tracking-widest mt-1">මම ඉතිං ඔයාට ආදරෙයිනෙ 💖</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Photo Gallery (Polaroid Party Style) -->
+        <section id="gallery" class="py-32 px-6 relative z-20 bg-rose-100">
+            <h2 class="text-4xl md:text-5xl font-black text-gray-800 mb-6 text-center tracking-tight uppercase">Party
+                Memories</h2>
+            <p class="mb-20 text-rose-500 text-sm font-bold uppercase tracking-widest text-center">Our beautiful moments
+                together</p>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-12 max-w-6xl mx-auto pb-20">
+                <!-- Polaroid Style Cards -->
+                <div
+                    class="bg-white p-4 pb-12 rounded-2xl shadow-xl transform rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300 border border-rose-50">
+                    <img src="https://i.ibb.co/F4vJY7z7/1768753665773.jpg"
+                        class="w-full aspect-square object-cover bg-rose-200 rounded-xl" alt="Memory">
+                    <p class="text-center font-bold text-gray-800 mt-4 font-poppins text-lg">❤️</p>
+                </div>
+                <!-- Polaroid Style Cards -->
+                <div
+                    class="bg-white p-4 pb-12 rounded-2xl shadow-xl transform -rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300 border border-rose-50 mt-8">
+                    <img src="https://i.ibb.co/XfMcgkgk/1768135541995.jpg"
+                        class="w-full aspect-square object-cover bg-rose-200 rounded-xl" alt="Memory">
+                    <p class="text-center font-bold text-gray-800 mt-4 font-poppins text-lg">✨</p>
+                </div>
+                <!-- Polaroid Style Cards -->
+                <div
+                    class="bg-white p-4 pb-12 rounded-2xl shadow-xl transform rotate-2 hover:rotate-0 hover:scale-105 transition-all duration-300 border border-rose-50">
+                    <img src="https://i.ibb.co/XfMcgkgk/1768135541995.jpg"
+                        class="w-full aspect-square object-cover bg-rose-200 rounded-xl" alt="Memory">
+                    <p class="text-center font-bold text-gray-800 mt-4 font-poppins text-lg">💞</p>
+                </div>
+                <!-- Polaroid Style Cards -->
+                <div
+                    class="bg-white p-4 pb-12 rounded-2xl shadow-xl transform -rotate-2 hover:rotate-0 hover:scale-105 transition-all duration-300 border border-rose-50">
+                    <img src="https://i.ibb.co/PvCGsPk8/1768753666971.jpg"
+                        class="w-full aspect-square object-cover bg-rose-200 rounded-xl" alt="Memory">
+                    <p class="text-center font-bold text-gray-800 mt-4 font-poppins text-lg">🎂</p>
+                </div>
+                <!-- Polaroid Style Cards -->
+                <div
+                    class="bg-white p-4 pb-12 rounded-2xl shadow-xl transform rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300 border border-rose-50 mt-8">
+                    <img src="https://i.ibb.co/YF1xQk82/1774611853970.jpg"
+                        class="w-full aspect-square object-cover bg-rose-200 rounded-xl" alt="Memory">
+                    <p class="text-center font-bold text-gray-800 mt-4 font-poppins text-lg">🎈</p>
+                </div>
+
+                <div
+                    class="bg-white border-4 border-dashed border-rose-300 rounded-[2rem] shadow-xl text-rosegold flex flex-col items-center justify-center hover:scale-105 transition duration-300 cursor-pointer p-10 transform -rotate-2 hover:bg-rose-50">
+                    <span class="font-black text-6xl mb-4 text-rosegold">🎁</span>
+                    <span
+                        class="text-sm font-black uppercase tracking-widest text-center mt-2 leading-loose text-rose-500">More<br />Memories</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer
+            class="py-10 text-center text-rose-400 text-xs border-t border-rose-200 font-bold uppercase tracking-widest bg-white relative z-20">
+            <p>Made with ❤️ for my Sudu's Birthday</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/effects.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
